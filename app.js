@@ -7,7 +7,7 @@ const Blog = require('./models/blog');
 const app = express();
 
 // connect to mongodb
-const dbURI = 'mongodb+srv://ejohn7:<BMTjZ9nkgOuawBfU>@nodejstuts.djhgn7d.mongodb.net/';
+const dbURI = 'mongodb+srv://ejohn7:12AinKx1TEzrJxTf@nodejstuts.djhgn7d.mongodb.net/nodejstuts';
 mongoose.connect(dbURI, { useNewUrlParser: true, useUnifiedTopology: true })
   .then((result) => app.listen(3000)) // listen for requests
   .catch((err) => console.log(err));
@@ -17,6 +17,7 @@ app.set('view engine', 'ejs');
 
 // middleware & static files
 app.use(express.static('public'));
+app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 
 // routes
@@ -32,7 +33,42 @@ app.get('/about', (req, res) => {
 app.get('/blogs', (req, res) => {
     Blog.find().sort({ createdAt: -1 })
       .then((result) => {
-          res.render('blogs/index', { title: 'All Blogs', blogs: result });
+          res.render('index', { title: 'All Blogs', blogs: result });
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+});
+
+app.post('/blogs', (req, res) => {
+    const blog = new Blog(req.body);
+
+    blog.save()
+      .then((result) => {
+          res.redirect('/blogs');
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+});
+
+app.get('/blogs/:id', (req, res) => {
+    const id = req.params.id;
+    Blog.findById(id)
+      .then((result) => {
+          res.render('details', { title: 'Blog Details', blog: result });
+      })
+      .catch((err) => {
+          console.log(err);
+      });
+});
+
+app.delete('/blogs/:id', (req, res) => {
+    const id = req.params.id;
+
+    Blog.findByIdAndDelete(id)
+      .then((result) => {
+          res.json({ redirect: '/blogs' });
       })
       .catch((err) => {
           console.log(err);
